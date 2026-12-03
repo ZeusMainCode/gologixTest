@@ -106,6 +106,7 @@ const (
 	CIPTypeTIMEOFDAY2      CIPType = 0xDB
 	CIPTypeEPATH           CIPType = 0xDC
 	CIPTypeENGUNIT         CIPType = 0xDD
+	CIPTypeSTRINGI         CIPType = 0xDE // international string, decoded as STRINGI
 
 	//  Strings actually come accross as 0xA0 = CIPTypeStruct.
 	//In this library we're using this as kind of a flag to keep track of whether
@@ -206,6 +207,8 @@ func (c CIPType) String() string {
 		return "0xD2 - WORD"
 	case CIPTypeDWORD:
 		return "0xD3 - DWORD"
+	case CIPTypeSTRINGI:
+		return "0xDE - STRINGI"
 	case CIPTypeSTRING:
 		return "0xFF - (gologix specific) String"
 	default:
@@ -289,6 +292,8 @@ func readValue(t CIPType, r io.Reader) (any, error) {
 		var trueval uint32
 		err = binary.Read(r, binary.LittleEndian, &trueval)
 		value = trueval
+	case CIPTypeSTRINGI:
+		value, err = readSTRINGI(r)
 	case CIPTypeSTRING:
 		var trueval [86]byte
 		err = binary.Read(r, binary.LittleEndian, &trueval)

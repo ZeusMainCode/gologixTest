@@ -131,6 +131,17 @@ func (client *Client) ReadWithContext(ctx context.Context, tag string, data any)
 		}
 		*data = v
 		return nil
+	case *STRINGI:
+		v, err := client.ReadSingleWithContext(ctx, tag, CIPTypeSTRINGI, 1)
+		if err != nil {
+			return err
+		}
+		str, ok := v.(STRINGI)
+		if !ok {
+			return fmt.Errorf("tag %s is not a STRINGI (got %T)", tag, v)
+		}
+		*data = str
+		return nil
 
 	case []bool:
 		elements := len(data)
